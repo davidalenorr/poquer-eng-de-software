@@ -4,6 +4,7 @@ import com.poquer.auth.CadeiaValidacaoLogin;
 import com.poquer.dto.request.CadastroJogadorRequest;
 import com.poquer.dto.request.LoginRequest;
 import com.poquer.dto.response.CadastroJogadorResponse;
+import com.poquer.dto.response.ConsultaSaldoResponse;
 import com.poquer.dto.response.LoginResponse;
 import com.poquer.exception.BusinessException;
 import com.poquer.exception.EmailJaCadastradoException;
@@ -72,6 +73,12 @@ public class JogadorService {
         return jogadorRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         String.format("Jogador com id %d não foi encontrado.", id)));
+    }
+
+    @Transactional(readOnly = true)
+    public ConsultaSaldoResponse consultarSaldo(Long id) {
+        Jogador jogador = buscarPorId(id);
+        return new ConsultaSaldoResponse(jogador.getId(), jogador.getNome(), jogador.getSaldo());
     }
 
     @Transactional(readOnly = true)

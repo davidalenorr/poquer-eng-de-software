@@ -7,6 +7,7 @@ import com.poquer.dto.response.CriacaoPartidaResponse;
 import com.poquer.dto.request.ApuracaoRodadaRequest;
 import com.poquer.dto.response.ApuracaoRodadaResponse;
 import com.poquer.dto.response.CadastroJogadorResponse;
+import com.poquer.dto.response.ConsultaSaldoResponse;
 import com.poquer.dto.response.DealerResponse;
 import com.poquer.dto.response.ErrorResponse;
 import com.poquer.dto.response.DistribuicaoCartasResponse;
@@ -312,5 +313,24 @@ public class PokerController {
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = jogadorService.login(request);
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "US31 - Consulta de saldo do jogador",
+            description = "Consulta a quantidade atual de fichas do jogador."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Saldo consultado com sucesso",
+            content = @Content(schema = @Schema(implementation = ConsultaSaldoResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Jogador não encontrado",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @GetMapping("/jogadores/{idJogador}/saldo")
+    public ResponseEntity<ConsultaSaldoResponse> consultarSaldo(@PathVariable Long idJogador) {
+        return ResponseEntity.ok(jogadorService.consultarSaldo(idJogador));
     }
 }
