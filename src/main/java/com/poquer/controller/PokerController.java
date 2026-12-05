@@ -6,6 +6,7 @@ import com.poquer.dto.response.CriacaoPartidaResponse;
 import com.poquer.dto.request.ApuracaoRodadaRequest;
 import com.poquer.dto.response.ApuracaoRodadaResponse;
 import com.poquer.dto.response.CadastroJogadorResponse;
+import com.poquer.dto.response.DealerResponse;
 import com.poquer.dto.response.ErrorResponse;
 import com.poquer.dto.response.DistribuicaoCartasResponse;
 import com.poquer.dto.response.EntradaPartidaResponse;
@@ -183,6 +184,56 @@ public class PokerController {
             @PathVariable Long idPartida) {
 
         DistribuicaoCartasResponse response = partidaService.distribuirCartas(idPartida);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "US14 - Definição do dealer com Iterator",
+            description = "Define o jogador inicial que será o dealer da partida em andamento utilizando um iterador circular sobre os participantes."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Dealer definido com sucesso",
+            content = @Content(schema = @Schema(implementation = DealerResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Partida fora de andamento, jogadores insuficientes ou dealer já definido",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Partida não encontrada",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @PostMapping("/{idPartida}/dealer")
+    public ResponseEntity<DealerResponse> definirDealer(@PathVariable Long idPartida) {
+        DealerResponse response = partidaService.definirDealer(idPartida);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "US15 - Movimentação da posição do dealer com Iterator",
+            description = "Move a posição do dealer para o próximo jogador da mesa de forma circular após o encerramento de uma mão."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Posição do dealer movida com sucesso",
+            content = @Content(schema = @Schema(implementation = DealerResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Partida fora de andamento, jogadores insuficientes ou dealer ainda não definido",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Partida não encontrada",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @PostMapping("/{idPartida}/dealer/proximo")
+    public ResponseEntity<DealerResponse> moverDealer(@PathVariable Long idPartida) {
+        DealerResponse response = partidaService.moverDealer(idPartida);
         return ResponseEntity.ok(response);
     }
 

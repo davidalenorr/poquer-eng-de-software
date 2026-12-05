@@ -1,6 +1,7 @@
 package com.poquer.model;
 
 import com.poquer.exception.BusinessException;
+import com.poquer.iterator.DealerIterator;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -55,6 +56,9 @@ public class Partida {
 
     @Column
     private LocalDateTime dataInicio;
+
+    @Column
+    private Integer indiceDealer;
 
     public Partida() {
         this.status = StatusPartida.ABERTA;
@@ -142,6 +146,58 @@ public class Partida {
 
     public void setDataInicio(LocalDateTime dataInicio) {
         this.dataInicio = dataInicio;
+    }
+
+    public Integer getIndiceDealer() {
+        return indiceDealer;
+    }
+
+    public void setIndiceDealer(Integer indiceDealer) {
+        this.indiceDealer = indiceDealer;
+    }
+
+    public Jogador getDealerAtual() {
+        if (this.indiceDealer == null || this.jogadores == null
+                || this.indiceDealer < 0 || this.indiceDealer >= this.jogadores.size()) {
+            return null;
+        }
+        return this.jogadores.get(this.indiceDealer);
+    }
+
+    public DealerIterator criarDealerIterator() {
+        return new DealerIterator(this.jogadores, this.indiceDealer);
+    }
+
+    public Jogador definirDealer() {
+        if (this.status != StatusPartida.EM_ANDAMENTO) {
+            throw new BusinessException("A partida precisa estar em andamento para definir o dealer.");
+        }
+        if (getNumeroJogadoresPresentes() < getMinJogadores()) {
+            throw new BusinessException("A partida não possui jogadores suficientes para definir o dealer.");
+        }
+        if (this.indiceDealer != null) {
+            throw new BusinessException("O dealer já foi definido para esta partida.");
+        }
+        DealerIterator iterator = criarDealerIterator();
+        Jogador dealer = iterator.next();
+        this.indiceDealer = iterator.indiceAtual();
+        return dealer;
+    }
+
+    public Jogador moverDealer() {
+        if (this.status != StatusPartida.EM_ANDAMENTO) {
+            throw new BusinessException("A partida precisa estar em andamento para mover o dealer.");
+        }
+        if (getNumeroJogadoresPresentes() < getMinJogadores()) {
+            throw new BusinessException("A partida não possui jogadores suficientes para mover o dealer.");
+        }
+        if (this.indiceDealer == null) {
+            throw new BusinessException("O dealer precisa ser definido antes de mover sua posição.");
+        }
+        DealerIterator iterator = criarDealerIterator();
+        Jogador proximoDealer = iterator.next();
+        this.indiceDealer = iterator.indiceAtual();
+        return proximoDealer;
     }
 
     public int getNumeroJogadoresPresentes() {

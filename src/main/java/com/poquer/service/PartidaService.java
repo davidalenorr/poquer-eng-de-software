@@ -4,6 +4,7 @@ import com.poquer.dto.request.CriacaoPartidaRequest;
 import com.poquer.dto.response.CriacaoPartidaResponse;
 import com.poquer.dto.response.CartaResponse;
 import com.poquer.dto.response.CartasJogadorResponse;
+import com.poquer.dto.response.DealerResponse;
 import com.poquer.dto.response.DistribuicaoCartasResponse;
 import com.poquer.dto.response.EntradaPartidaResponse;
 import com.poquer.dto.response.InicioPartidaResponse;
@@ -172,5 +173,43 @@ public class PartidaService {
                 baralho.quantidadeCartasRestantes(),
                 responseItens
         );
+    }
+
+    @Transactional
+    public DealerResponse definirDealer(Long idPartida) {
+        Partida partida = partidaRepository.buscarPorIdComBloqueio(idPartida)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        String.format("Partida com id %d não foi encontrada.", idPartida)));
+
+        Jogador dealer = partida.definirDealer();
+        partidaRepository.save(partida);
+
+        return new DealerResponse(
+                true,
+                "Dealer definido com sucesso.",
+                partida.getId(),
+                dealer.getId(),
+                dealer.getNome(),
+                partida.getIndiceDealer(),
+                partida.getNumeroJogadoresPresentes());
+    }
+
+    @Transactional
+    public DealerResponse moverDealer(Long idPartida) {
+        Partida partida = partidaRepository.buscarPorIdComBloqueio(idPartida)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        String.format("Partida com id %d não foi encontrada.", idPartida)));
+
+        Jogador proximoDealer = partida.moverDealer();
+        partidaRepository.save(partida);
+
+        return new DealerResponse(
+                true,
+                "Posição do dealer movida com sucesso.",
+                partida.getId(),
+                proximoDealer.getId(),
+                proximoDealer.getNome(),
+                partida.getIndiceDealer(),
+                partida.getNumeroJogadoresPresentes());
     }
 }
