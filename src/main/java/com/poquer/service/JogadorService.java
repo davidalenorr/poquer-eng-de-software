@@ -1,12 +1,17 @@
 package com.poquer.service;
 
+import com.poquer.auth.CadeiaValidacaoLogin;
 import com.poquer.dto.request.CadastroJogadorRequest;
+import com.poquer.dto.request.LoginRequest;
 import com.poquer.dto.response.CadastroJogadorResponse;
+import com.poquer.dto.response.LoginResponse;
+import com.poquer.exception.BusinessException;
 import com.poquer.exception.EmailJaCadastradoException;
 import com.poquer.exception.RecursoNaoEncontradoException;
 import com.poquer.model.Jogador;
 import com.poquer.repository.JogadorRepository;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class JogadorService {
 
     private final JogadorRepository jogadorRepository;
+    private final CadeiaValidacaoLogin cadeiaValidacaoLogin;
 
     public JogadorService(JogadorRepository jogadorRepository) {
+        this(jogadorRepository, new CadeiaValidacaoLogin(jogadorRepository));
+    }
+
+    @Autowired
+    public JogadorService(
+            JogadorRepository jogadorRepository,
+            CadeiaValidacaoLogin cadeiaValidacaoLogin) {
         this.jogadorRepository = jogadorRepository;
+        this.cadeiaValidacaoLogin = cadeiaValidacaoLogin;
     }
 
     @Transactional
@@ -35,6 +49,22 @@ public class JogadorService {
 
         Jogador jogadorSalvo = jogadorRepository.save(novoJogador);
         return new CadastroJogadorResponse(jogadorSalvo.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        if (request == null) {
+            throw new BusinessException("E-mail e senha são obrigatórios.");
+        }
+
+        Jogador jogador = cadeiaValidacaoLogin.autenticar(request.email(), request.senha());
+        return new LoginResponse(
+                true,
+                "Login realizado com sucesso.",
+                jogador.getId(),
+                jogador.getNome(),
+                jogador.getEmail(),
+                jogador.getSaldo());
     }
 
     @Transactional(readOnly = true)

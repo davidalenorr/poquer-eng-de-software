@@ -2,6 +2,7 @@ package com.poquer.controller;
 
 import com.poquer.dto.request.CadastroJogadorRequest;
 import com.poquer.dto.request.CriacaoPartidaRequest;
+import com.poquer.dto.request.LoginRequest;
 import com.poquer.dto.response.CriacaoPartidaResponse;
 import com.poquer.dto.request.ApuracaoRodadaRequest;
 import com.poquer.dto.response.ApuracaoRodadaResponse;
@@ -10,6 +11,7 @@ import com.poquer.dto.response.ErrorResponse;
 import com.poquer.dto.response.DistribuicaoCartasResponse;
 import com.poquer.dto.response.EntradaPartidaResponse;
 import com.poquer.dto.response.InicioPartidaResponse;
+import com.poquer.dto.response.LoginResponse;
 import com.poquer.dto.response.PartidaAbertaResponse;
 import com.poquer.service.JogadorService;
 import com.poquer.service.PartidaService;
@@ -206,5 +208,30 @@ public class PokerController {
 
         CadastroJogadorResponse response = jogadorService.cadastrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "US02 - Login de jogador com Chain of Responsibility",
+            description = "Autentica um jogador cadastrado passando suas credenciais por uma cadeia sequencial de validadores."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Login realizado com sucesso",
+            content = @Content(schema = @Schema(implementation = LoginResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Dados de login ausentes ou em formato inválido",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "401",
+            description = "E-mail ou senha inválidos",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        LoginResponse response = jogadorService.login(request);
+        return ResponseEntity.ok(response);
     }
 }
