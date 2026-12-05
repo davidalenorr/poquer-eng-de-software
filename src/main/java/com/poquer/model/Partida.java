@@ -1,6 +1,7 @@
 package com.poquer.model;
 
-import com.poquer.exception.BusinessException;
+import com.poquer.state.EstadoPartida;
+import com.poquer.state.EstadoPartidaResolver;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -160,18 +161,15 @@ public class Partida {
                 && getNumeroJogadoresPresentes() >= getMinJogadores();
     }
 
+    public EstadoPartida getEstadoAtual() {
+        return EstadoPartidaResolver.resolver(this.status);
+    }
+
     public void iniciar() {
-        if (this.status == StatusPartida.EM_ANDAMENTO) {
-            throw new BusinessException("A partida já está em andamento.");
-        }
-        if (this.status == StatusPartida.FINALIZADA) {
-            throw new BusinessException("A partida já foi finalizada.");
-        }
-        if (getNumeroJogadoresPresentes() < getMinJogadores()) {
-            throw new BusinessException(String.format(
-                    "A partida precisa de pelo menos %d jogadores para ser iniciada.", getMinJogadores()));
-        }
-        this.status = StatusPartida.EM_ANDAMENTO;
-        this.dataInicio = LocalDateTime.now();
+        getEstadoAtual().iniciar(this);
+    }
+
+    public void sair(Jogador jogador) {
+        getEstadoAtual().sair(this, jogador);
     }
 }

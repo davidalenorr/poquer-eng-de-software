@@ -11,6 +11,7 @@ import com.poquer.dto.response.DistribuicaoCartasResponse;
 import com.poquer.dto.response.EntradaPartidaResponse;
 import com.poquer.dto.response.InicioPartidaResponse;
 import com.poquer.dto.response.PartidaAbertaResponse;
+import com.poquer.dto.response.SaidaPartidaResponse;
 import com.poquer.service.JogadorService;
 import com.poquer.service.PartidaService;
 import com.poquer.service.ApuracaoRodadaService;
@@ -128,6 +129,33 @@ public class PokerController {
             @PathVariable Long idPartida, @RequestParam Long idJogador) {
 
         EntradaPartidaResponse response = partidaService.entrar(idPartida, idJogador);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "US11 - Saída de uma mesa com State",
+            description = "Permite que um jogador saia de uma mesa aberta; se a mesa ficar vazia, seu estado muda para finalizada."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Jogador saiu da partida com sucesso",
+            content = @Content(schema = @Schema(implementation = SaidaPartidaResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "Parâmetros inválidos, jogador não participante ou partida em estado que não permite saída",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Partida ou jogador não encontrado",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+    )
+    @PostMapping("/{idPartida}/sair")
+    public ResponseEntity<SaidaPartidaResponse> sairPartida(
+            @PathVariable Long idPartida, @RequestParam Long idJogador) {
+
+        SaidaPartidaResponse response = partidaService.sair(idPartida, idJogador);
         return ResponseEntity.ok(response);
     }
 

@@ -8,6 +8,7 @@ import com.poquer.dto.response.DistribuicaoCartasResponse;
 import com.poquer.dto.response.EntradaPartidaResponse;
 import com.poquer.dto.response.InicioPartidaResponse;
 import com.poquer.dto.response.PartidaAbertaResponse;
+import com.poquer.dto.response.SaidaPartidaResponse;
 import com.poquer.exception.BusinessException;
 import com.poquer.exception.RecursoNaoEncontradoException;
 import com.poquer.factory.PartidaFactory;
@@ -79,6 +80,25 @@ public class PartidaService {
 
         return new EntradaPartidaResponse(
                 true, "Jogador entrou na partida com sucesso.", idPartida, idJogador);
+    }
+
+    @Transactional
+    public SaidaPartidaResponse sair(Long idPartida, Long idJogador) {
+        Partida partida = partidaRepository.buscarPorIdComBloqueio(idPartida)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        String.format("Partida com id %d não foi encontrada.", idPartida)));
+        Jogador jogador = jogadorService.buscarPorId(idJogador);
+
+        partida.sair(jogador);
+        partidaRepository.save(partida);
+
+        return new SaidaPartidaResponse(
+                true,
+                "Jogador saiu da partida com sucesso.",
+                partida.getId(),
+                jogador.getId(),
+                partida.getStatus(),
+                partida.getNumeroJogadoresPresentes());
     }
 
     @Transactional
