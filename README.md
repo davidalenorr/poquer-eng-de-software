@@ -43,6 +43,11 @@ validadores e das estratégias de pontuação. Para executar toda a suíte:
 do jogador. O controller delega a consulta à fachada `JogadorService`, que acessa o
 repositório e retorna um DTO, mantendo o modelo fora da camada HTTP.
 
-A consulta de saldo não altera o resultado de uma rodada. A contabilização de mãos e a
-identificação dos vencedores já são feitas pelo padrão **Strategy** em `AvaliadorMao`,
-com testes para as dez combinações de pôquer em `AvaliadorMaoTest`.
+O padrão **Chain of Responsibility** valida primeiro o identificador e depois verifica se
+o jogador existe. Isso mantém as verificações sequenciais e interrompe a consulta no
+primeiro erro, sem colocar essas regras no controller. A fachada continua coordenando a
+operação e formando a resposta.
+
+A contabilização de mãos permanece separada da consulta de saldo: o padrão **Strategy**
+em `AvaliadorMao` avalia as dez combinações de pôquer e os testes em `AvaliadorMaoTest`
+cobrem as possibilidades de pontuação.

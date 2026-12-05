@@ -11,6 +11,7 @@ import com.poquer.exception.EmailJaCadastradoException;
 import com.poquer.exception.RecursoNaoEncontradoException;
 import com.poquer.model.Jogador;
 import com.poquer.repository.JogadorRepository;
+import com.poquer.saldo.CadeiaValidacaoConsultaSaldo;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,17 +22,27 @@ public class JogadorService {
 
     private final JogadorRepository jogadorRepository;
     private final CadeiaValidacaoLogin cadeiaValidacaoLogin;
+    private final CadeiaValidacaoConsultaSaldo cadeiaValidacaoConsultaSaldo;
 
     public JogadorService(JogadorRepository jogadorRepository) {
-        this(jogadorRepository, new CadeiaValidacaoLogin(jogadorRepository));
+        this(jogadorRepository, new CadeiaValidacaoLogin(jogadorRepository),
+                new CadeiaValidacaoConsultaSaldo(jogadorRepository));
+    }
+
+    public JogadorService(
+            JogadorRepository jogadorRepository,
+            CadeiaValidacaoLogin cadeiaValidacaoLogin) {
+        this(jogadorRepository, cadeiaValidacaoLogin, new CadeiaValidacaoConsultaSaldo(jogadorRepository));
     }
 
     @Autowired
     public JogadorService(
             JogadorRepository jogadorRepository,
-            CadeiaValidacaoLogin cadeiaValidacaoLogin) {
+            CadeiaValidacaoLogin cadeiaValidacaoLogin,
+            CadeiaValidacaoConsultaSaldo cadeiaValidacaoConsultaSaldo) {
         this.jogadorRepository = jogadorRepository;
         this.cadeiaValidacaoLogin = cadeiaValidacaoLogin;
+        this.cadeiaValidacaoConsultaSaldo = cadeiaValidacaoConsultaSaldo;
     }
 
     @Transactional
@@ -77,7 +88,7 @@ public class JogadorService {
 
     @Transactional(readOnly = true)
     public ConsultaSaldoResponse consultarSaldo(Long id) {
-        Jogador jogador = buscarPorId(id);
+        Jogador jogador = cadeiaValidacaoConsultaSaldo.buscarJogador(id);
         return new ConsultaSaldoResponse(jogador.getId(), jogador.getNome(), jogador.getSaldo());
     }
 
